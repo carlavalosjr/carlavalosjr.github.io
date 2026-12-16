@@ -1,1157 +1,1206 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CARL AVALOS, JR. // ARCHITECTURAL & TECHNICAL CAD DRAFTING</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <title>CARL AVALOS, JR. // TECHNICAL DRAFTING &amp; DESIGN PORTFOLIO</title>
   <style>
-    /* Strict Pure Black (#000000) & Pure White (#FFFFFF) System Variables */
     :root {
       --bg: #FFFFFF;
       --fg: #000000;
+      --border: 1px solid var(--fg);
+      --grid-size: 40px;
+      --font-mono: 'Courier New', Courier, 'Lucida Console', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     }
 
-    html.inverted {
+    body.inverted {
       --bg: #000000;
       --fg: #FFFFFF;
     }
 
     * {
       box-sizing: border-box;
-      border-color: var(--fg);
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     body {
       background-color: var(--bg);
       color: var(--fg);
-      font-family: 'Inter', sans-serif;
       overflow-x: hidden;
-      margin: 0;
-      padding: 0;
-      transition: background-color 0.2s steps(2), color 0.2s steps(2);
+      line-height: 1.45;
+      font-size: 13px;
     }
 
-    /* Architectural Background Grid Pattern (Pure 1px lines via CSS gradients) */
-    .cad-grid-bg {
-      background-image: 
+    /* ================= PARALLAX BACKGROUND LAYERS ================= */
+    #parallax-grid {
+      position: fixed;
+      top: -20%;
+      left: 0;
+      width: 100%;
+      height: 160%;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
         linear-gradient(to right, var(--fg) 1px, transparent 1px),
         linear-gradient(to bottom, var(--fg) 1px, transparent 1px);
       background-size: 80px 80px;
-      opacity: 0.14;
-    }
-
-    .cad-subgrid-bg {
-      background-image: 
-        linear-gradient(to right, var(--fg) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--fg) 1px, transparent 1px);
-      background-size: 20px 20px;
-      opacity: 0.06;
-    }
-
-    /* Technical Crosshair Corners */
-    .crosshair-box {
-      position: relative;
-    }
-    .crosshair-box::before,
-    .crosshair-box::after {
-      content: '+';
-      position: absolute;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      line-height: 1;
-      color: var(--fg);
-      pointer-events: none;
-    }
-    .crosshair-box::before {
-      top: -6px;
-      left: -4px;
-    }
-    .crosshair-box::after {
-      bottom: -6px;
-      right: -4px;
-    }
-
-    /* Hatching Pattern for Section Cuts (Pure Black & White Diagonal Lines) */
-    .hatch-pattern {
-      background-image: repeating-linear-gradient(
-        -45deg,
-        var(--fg),
-        var(--fg) 1px,
-        transparent 1px,
-        transparent 6px
-      );
-    }
-
-    /* Smooth GPU-accelerated Parallax Targets */
-    .parallax-layer {
+      opacity: 0.08;
       will-change: transform;
     }
 
-    /* Custom Scrollbar (Pure B&W) */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg);
-      border-left: 1px solid var(--fg);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--fg);
+    #parallax-wireframe {
+      position: fixed;
+      top: 12vh;
+      right: 4vw;
+      width: 520px;
+      height: 520px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.14;
+      will-change: transform;
     }
 
-    /* Interactive Button Inversion */
-    .btn-cad {
-      background-color: var(--bg);
+    #parallax-wireframe svg {
+      width: 100%;
+      height: 100%;
+      stroke: var(--fg);
+      fill: none;
+    }
+
+    /* ================= FIXED HUD NAVIGATION ================= */
+    header.hud-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      background: var(--bg);
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hud-brand {
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .hud-nav a,
+    .hud-btn {
       color: var(--fg);
-      border: 1px solid var(--fg);
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-nav a:hover,
+    .hud-btn:hover {
+      border-color: var(--fg);
+    }
+
+    .hud-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 88px 24px 60px;
+    }
+
+    /* ================= HERO SECTION ================= */
+    .hero {
+      border: var(--border);
+      background: var(--bg);
+      padding: 48px 40px;
+      margin-bottom: 64px;
+      position: relative;
+    }
+
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 32px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-badge {
+      border: var(--border);
+      padding: 2px 8px;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-family: var(--font-sans);
+      font-size: clamp(2.2rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-sub {
+      max-width: 720px;
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: var(--border);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .btn-solid:hover {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      border-top: var(--border);
+      border-left: var(--border);
+    }
+
+    .spec-cell {
+      border-right: var(--border);
+      border-bottom: var(--border);
+      padding: 12px 14px;
+    }
+
+    .spec-label {
+      font-size: 10px;
+      opacity: 0.7;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .spec-val {
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* ================= SECTION HEADERS ================= */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 32px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .section-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section-header span {
+      font-size: 11px;
+    }
+
+    /* ================= DRAFTING PLATES GRID ================= */
+    .plates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 36px;
+      margin-bottom: 84px;
+    }
+
+    @media (max-width: 860px) {
+      .plates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plate-card {
+      border: var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease-out;
+      will-change: transform;
+    }
+
+    .plate-card:hover .plate-header {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .plate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-cad:hover {
-      background-color: var(--fg);
-      color: var(--bg);
+
+    .plate-viewport {
+      padding: 20px;
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+      position: relative;
+      background-image: radial-gradient(var(--fg) 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
     }
 
-    /* Drafting Plate Card Hover Effect */
-    .drafting-plate {
-      background-color: var(--bg);
-      border: 1px solid var(--fg);
-      transition: transform 0.1s linear;
+    .plate-viewport svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      background: var(--bg);
+      border: var(--border);
+      stroke: var(--fg);
+      fill: none;
     }
-    .drafting-plate:hover .plate-header {
-      background-color: var(--fg);
+
+    .plate-viewport svg text {
+      fill: var(--fg);
+      stroke: none;
+      font-family: var(--font-mono);
+    }
+
+    .plate-body {
+      padding: 16px 18px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plate-title {
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .plate-desc {
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .plate-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: var(--border);
+      padding-top: 10px;
+      font-size: 11px;
+    }
+
+    /* ================= EXTENDED DESIGN & 3D ARCHIVE ================= */
+    .archive-section {
+      margin-bottom: 84px;
+    }
+
+    .archive-banner {
+      border: var(--border);
+      background: var(--bg);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .archive-banner-info {
+      max-width: 680px;
+    }
+
+    .archive-banner-tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .archive-banner h3 {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .archive-banner p {
+      font-size: 12px;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: var(--border);
+      border-left: var(--border);
+      background: var(--bg);
+    }
+
+    @media (max-width: 900px) {
+      .archive-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .archive-item {
+      border-right: var(--border);
+      border-bottom: var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .archive-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      border-bottom: var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .archive-item h4 {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .archive-item p {
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .archive-item-meta {
+      font-size: 10px;
+      text-transform: uppercase;
+      border-top: 1px dashed var(--fg);
+      padding-top: 8px;
+    }
+
+    /* ================= ENGINEERING TITLE BLOCK FOOTER ================= */
+    footer.title-block {
+      border: var(--border);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr;
+      font-size: 11px;
+    }
+
+    @media (max-width: 780px) {
+      footer.title-block {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tb-col {
+      border-right: var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tb-col:last-child {
+      border-right: none;
+    }
+
+    .tb-cell {
+      padding: 12px 16px;
+      border-bottom: var(--border);
+    }
+
+    .tb-cell:last-child {
+      border-bottom: none;
+    }
+
+    .tb-link {
+      color: var(--fg);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .tb-link:hover {
+      background: var(--fg);
       color: var(--bg);
+      text-decoration: none;
     }
-    .drafting-plate:hover .plate-svg {
-      transform: scale(1.03);
+
+    /* ================= INSPECTION MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
     }
-    .plate-svg {
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      max-width: 1160px;
+      width: 100%;
+      margin: auto;
+      border: var(--border);
+      background: var(--bg);
+    }
+
+    .modal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: var(--border);
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .modal-close {
+      background: var(--bg);
+      color: var(--fg);
+      border: none;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-content {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .modal-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal-canvas {
+      padding: 28px;
+      border-right: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(to right, var(--fg) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--fg) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .modal-canvas svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      background: var(--bg);
+      border: var(--border);
+      stroke: var(--fg);
+      fill: none;
+    }
+
+    .modal-canvas svg text {
+      fill: var(--fg);
+      stroke: none;
+      font-family: var(--font-mono);
+    }
+
+    .modal-specs {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 10px;
+    }
+
+    .bom-table th,
+    .bom-table td {
+      border: var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .bom-table th {
+      background: var(--fg);
+      color: var(--bg);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-black selection:text-white">
+<body>
 
-  <!-- =====================================================================
-       FIXED TECHNICAL HUD / ARCHITECTURAL BORDER FRAME
-       ===================================================================== -->
-  <header class="fixed top-0 left-0 right-0 z-40 border-b border-current" style="background-color: var(--bg);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between font-mono text-xs tracking-wider">
-      <!-- Left: Studio Identifier & Live Sheet Index -->
-      <div class="flex items-center space-x-4">
-        <a href="#hero" class="font-bold tracking-widest uppercase flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 border border-current bg-current"></span>
-          <span>CARL AVALOS, JR. // CAD</span>
-        </a>
-        <span class="hidden md:inline-block opacity-60">|</span>
-        <span id="hud-sheet" class="hidden sm:inline-block">SHT 01/04 [DATUM]</span>
-      </div>
+  <!-- PARALLAX LAYER 1: COORDINATE GRID -->
+  <div id="parallax-grid" aria-hidden="true"></div>
 
-      <!-- Center: Section Navigation -->
-      <nav class="hidden lg:flex items-center space-x-6">
-        <a href="#hero" class="hover:underline underline-offset-4">01.DATUM</a>
-        <a href="#plates" class="hover:underline underline-offset-4">02.FLOOR_PLANS</a>
-        <a href="#matrix" class="hover:underline underline-offset-4">03.STANDARDS</a>
-        <a href="#title-block" class="hover:underline underline-offset-4">04.TITLE_BLOCK</a>
-      </nav>
+  <!-- PARALLAX LAYER 2: ISOMETRIC ARCHITECTURAL WIREFRAME -->
+  <div id="parallax-wireframe" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <polygon points="200,40 350,125 350,275 200,360 50,275 50,125" stroke-width="1.2" />
+      <polyline points="50,125 200,210 350,125" stroke-width="1.2" />
+      <line x1="200" y1="210" x2="200" y2="360" stroke-width="1.2" />
+      <polygon points="200,90 295,144 200,198 105,144" stroke-width="0.9" stroke-dasharray="4 4" />
+      <line x1="20" y1="200" x2="380" y2="200" stroke-width="0.6" stroke-dasharray="8 4 2 4" />
+      <line x1="200" y1="20" x2="200" y2="380" stroke-width="0.6" stroke-dasharray="8 4 2 4" />
+      <circle cx="200" cy="200" r="120" stroke-width="0.7" />
+    </svg>
+  </div>
 
-      <!-- Right: Live Coordinates & Invert Blueprint Toggle -->
-      <div class="flex items-center space-x-3 sm:space-x-4">
-        <div class="hidden sm:flex items-center space-x-2 border-l border-current pl-3">
-          <span id="hud-coords">X:0000 Y:0000</span>
-          <span id="hud-elev" class="font-bold">EL:+0'-0"</span>
-        </div>
-        <button id="invert-toggle" aria-label="Toggle Blueprint Invert Mode" class="btn-cad px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider cursor-pointer">
-          [INVERT: OFF]
-        </button>
-      </div>
+  <!-- FIXED HUD NAVIGATION -->
+  <header class="hud-bar">
+    <div class="hud-group">
+      <span class="hud-brand">CARL AVALOS, JR. // CAD</span>
+      <span id="scroll-datum">DATUM Z: +0000mm</span>
     </div>
+    <nav class="hud-group hud-nav">
+      <a href="#plates">[01 DRAWINGS]</a>
+      <a href="#archive">[02 3D &amp; DESIGN]</a>
+      <a href="https://docs.google.com/presentation/d/1frE67mwjidk_M7HStG-HsOszl9ZOWk4H_PpUZH7ZdZA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">[SLIDE DECK ↗]</a>
+      <a href="#title-block">[03 TITLE BLOCK]</a>
+      <button id="invert-toggle" class="hud-btn" type="button">[INVERT: OFF]</button>
+    </nav>
   </header>
 
-  <!-- Fixed Bottom Technical Status Bar -->
-  <footer class="fixed bottom-0 left-0 right-0 z-40 border-t border-current" style="background-color: var(--bg);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-widest uppercase">
-      <div class="flex items-center space-x-4">
-        <span>AUTODESK CERTIFIED PROFESSIONAL — AUTOCAD</span>
-        <span class="hidden md:inline">UNITS: ARCHITECTURAL [FEET-INCHES]</span>
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-meta-strip">
+        <span>PORTFOLIO INDEX // ARCHITECTURAL &amp; TECHNICAL DRAFTING</span>
+        <span class="hero-badge">AUTODESK CERTIFIED PROFESSIONAL — AUTOCAD</span>
+        <span>REV: 2026.12 // GREATER HOUSTON, TX</span>
       </div>
-      <div class="flex items-center space-x-4">
-        <span id="scroll-progress-text">SCROLL: 000%</span>
-        <div class="w-16 sm:w-24 h-2 border border-current p-[1px]">
-          <div id="scroll-progress-bar" class="h-full bg-current w-0"></div>
+      <h1>CARL AVALOS, JR.</h1>
+      <p class="hero-sub">
+        Precision 2D architectural floor plans, multi-tier dimensioning systems, wall assemblies, and 3D technical visualization. Engineered for construction clarity, strict orthographic fidelity, and clean CAD documentation.
+      </p>
+      <div class="hero-links">
+        <a class="btn-solid" href="https://docs.google.com/presentation/d/1frE67mwjidk_M7HStG-HsOszl9ZOWk4H_PpUZH7ZdZA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+          VIEW FULL DESIGN &amp; 3D PORTFOLIO (GOOGLE SLIDES) ↗
+        </a>
+        <a class="btn-outline" href="https://carljr9.artstation.com/" target="_blank" rel="noopener noreferrer">
+          ARTSTATION 3D ARCHIVE ↗
+        </a>
+      </div>
+      <div class="hero-specs">
+        <div class="spec-cell">
+          <span class="spec-label">PRIMARY CAD SUITE</span>
+          <span class="spec-val">AUTOCAD / FREECAD / BLENDER</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">ACTIVE DRAWING SET</span>
+          <span class="spec-val">2-STORY RESIDENCE (A-101 – A-202)</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">STANDARDS &amp; UNITS</span>
+          <span class="spec-val">IMPERIAL ARCH // 1/4" = 1'-0"</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">VERIFICATION</span>
+          <span class="spec-val">ACP AUTOCAD CREDENTIALED</span>
         </div>
       </div>
-    </div>
-  </footer>
+    </section>
 
-  <!-- =====================================================================
-       SECTION 01: HERO WITH MULTI-LAYER PARALLAX
-       ===================================================================== -->
-  <section id="hero" data-sheet="SHT 01/04 [DATUM]" class="relative min-h-screen pt-12 pb-8 flex items-center overflow-hidden border-b border-current">
-    
-    <!-- PARALLAX LAYER 1 (0.2x Speed): Architectural Coordinate Grid & Crosshairs -->
-    <div id="parallax-bg-grid" class="parallax-layer absolute inset-0 -top-24 -bottom-24 pointer-events-none">
-      <div class="absolute inset-0 cad-grid-bg"></div>
-      <div class="absolute inset-0 cad-subgrid-bg"></div>
-      <!-- Corner Datum Markers -->
-      <div class="absolute top-24 left-8 font-mono text-[10px] tracking-widest">+ DATUM_A [0'-0", 0'-0"]</div>
-      <div class="absolute top-24 right-8 font-mono text-[10px] tracking-widest hidden sm:block">FOOTPRINT: 63'-8" X 40'-0" +</div>
-      <div class="absolute bottom-24 left-8 font-mono text-[10px] tracking-widest hidden sm:block">+ GREATER HOUSTON, TX // PLAN NORTH: 00°00'00"</div>
-    </div>
+    <!-- SECTION 01: RESIDENTIAL ARCHITECTURAL FLOOR PLANS -->
+    <section id="plates">
+      <div class="section-header">
+        <h2>01 // ARCHITECTURAL WALL &amp; DIMENSION SHEETS</h2>
+        <span>CLICK ANY PLATE TO INSPECT SCHEDULE &amp; TOLERANCES</span>
+      </div>
 
-    <!-- PARALLAX LAYER 2 (0.5x Speed): Custom Two-Story Architectural Axonometric Wireframe -->
-    <div id="parallax-mid-cad" class="parallax-layer absolute right-[-15%] sm:right-[2%] lg:right-[6%] top-1/2 -translate-y-1/2 w-[480px] sm:w-[600px] lg:w-[700px] pointer-events-none opacity-90">
-      <svg id="hero-isometric-svg" viewBox="0 0 600 600" class="w-full h-auto stroke-current fill-none" stroke-width="1">
-        <!-- Outer Projection Bounding Circle & Axis Lines -->
-        <circle cx="300" cy="300" r="245" stroke-dasharray="4 4" />
-        <circle cx="300" cy="300" r="190" stroke-dasharray="1 5" />
-        <line x1="20" y1="300" x2="580" y2="300" stroke-dasharray="12 4 2 4" />
-        <line x1="300" y1="20" x2="300" y2="580" stroke-dasharray="12 4 2 4" />
-        
-        <!-- Two-Story Residential Massing Axonometric Wireframe -->
-        <g id="iso-assembly">
-          <!-- Ground Footprint (63'-8" x 40'-0" + Rear Wing) -->
-          <polygon points="300,150 480,254 320,346 140,242" stroke-width="1.5" />
-          <polygon points="300,164 466,260 320,344 154,248" stroke-dasharray="3 3" />
-
-          <!-- First Floor Wall Extrusions -->
-          <line x1="300" y1="150" x2="300" y2="235" stroke-width="1.2" />
-          <line x1="480" y1="254" x2="480" y2="339" stroke-width="1.5" />
-          <line x1="320" y1="346" x2="320" y2="431" stroke-width="1.5" />
-          <line x1="140" y1="242" x2="140" y2="327" stroke-width="1.5" />
-
-          <!-- First Floor Base Slab -->
-          <polyline points="140,327 320,431 480,339" stroke-width="1.5" />
-          <polyline points="140,327 300,235 480,339" stroke-dasharray="4 4" />
-
-          <!-- Second Floor Stepped Upper Shell (19'-9" x 18'-9" & 16'-8" x 15'-4") -->
-          <polygon points="300,105 425,177 315,240 190,168" stroke-width="1.5" />
-          <line x1="300" y1="105" x2="300" y2="165" stroke-width="1.2" />
-          <line x1="425" y1="177" x2="425" y2="237" stroke-width="1.5" />
-          <line x1="315" y1="240" x2="315" y2="300" stroke-width="1.5" />
-          <line x1="190" y1="168" x2="190" y2="228" stroke-width="1.5" />
-          <polyline points="190,228 315,300 425,237" stroke-width="1.3" />
-
-          <!-- Architectural Fenestration / Window Bays -->
-          <polygon points="225,204 265,227 265,247 225,224" stroke-width="1" />
-          <polygon points="355,212 395,189 395,209 355,232" stroke-width="1" />
-
-          <!-- Dimension Callout Lines & Leaders -->
-          <line x1="480" y1="254" x2="532" y2="224" />
-          <line x1="480" y1="339" x2="532" y2="309" />
-          <line x1="524" y1="228" x2="524" y2="313" stroke-width="1.2" />
-          <polygon points="524,228 521,236 527,236" fill="currentColor" />
-          <polygon points="524,313 521,305 527,305" fill="currentColor" />
-          <text x="532" y="274" font-family="JetBrains Mono" font-size="10" fill="currentColor" stroke="none">63'-8"</text>
-
-          <!-- Target Datum Nodes -->
-          <circle cx="300" cy="105" r="3.5" fill="currentColor" />
-          <circle cx="480" cy="254" r="3.5" fill="currentColor" />
-          <circle cx="320" cy="346" r="3.5" fill="currentColor" />
-          <circle cx="140" cy="242" r="3.5" fill="currentColor" />
-        </g>
-      </svg>
-    </div>
-
-    <!-- PARALLAX LAYER 3 (Foreground): Minimalist Typography & Revision Stamp -->
-    <div id="parallax-fg-hero" class="parallax-layer relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full py-16">
-      <div class="max-w-3xl border border-current p-6 sm:p-10 crosshair-box" style="background-color: var(--bg);">
-        <!-- Top Spec Strip -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-current font-mono text-xs">
-          <span class="font-bold">AUTODESK CERTIFIED PROFESSIONAL — AUTOCAD</span>
-          <span class="border border-current px-2 py-0.5 font-bold">SCALE 1/4" = 1'-0"</span>
-        </div>
-
-        <!-- Main Title -->
-        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tighter uppercase leading-[0.95] mb-6">
-          CARL AVALOS, JR.<br/>ARCHITECTURAL<br/>CAD DRAFTING
-        </h1>
-
-        <p class="font-mono text-xs sm:text-sm leading-relaxed max-w-xl mb-8">
-          Precision two-story residential construction documentation, exterior shell dimensioning, and interior partition layouts drafted in AutoCAD to AIA CAD Layer Standards.
-        </p>
-
-        <!-- Action Row & Revision Box -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-current">
-          <div class="flex flex-wrap gap-3">
-            <a href="#plates" class="btn-cad px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2">
-              <span>INSPECT FLOOR PLANS [04]</span>
-              <span>↓</span>
-            </a>
-            <a href="#title-block" class="btn-cad px-5 py-3 font-mono text-xs uppercase tracking-wider">
-              REQUEST CAD SET
-            </a>
+      <div class="plates-grid">
+        <!-- PLATE 01 -->
+        <article class="plate-card" data-parallax-speed="0.04" data-plate="0">
+          <div class="plate-header">
+            <span>DWG-01 // SHEET A-101</span>
+            <span>CA_WallsPlan_1F.pdf</span>
           </div>
-
-          <!-- Authentic Engineering Revision Stamp -->
-          <div class="border border-current font-mono text-[10px] grid grid-cols-3 text-center">
-            <div class="border-b border-r border-current px-2 py-1 font-bold">REV</div>
-            <div class="border-b border-r border-current px-2 py-1 font-bold">DATE</div>
-            <div class="border-b border-current px-2 py-1 font-bold">BY</div>
-            <div class="border-r border-current px-2 py-1">01</div>
-            <div class="border-r border-current px-2 py-1">2026</div>
-            <div class="px-2 py-1 font-bold">CAJ</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 02: SELECTED WORKS / RESIDENTIAL FLOOR PLAN PLATES
-       ===================================================================== -->
-  <section id="plates" data-sheet="SHT 02/04 [FLOOR_PLANS]" class="relative py-24 sm:py-32 border-b border-current">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      
-      <!-- Section Header -->
-      <div class="flex flex-col md:flex-row md:items-end justify-between pb-6 mb-16 border-b border-current gap-4">
-        <div>
-          <div class="font-mono text-xs tracking-widest mb-2">// SECTION 02 — TWO-STORY RESIDENTIAL DRAWING SET</div>
-          <h2 class="text-3xl sm:text-5xl font-black tracking-tight uppercase">ARCHITECTURAL FLOOR PLANS</h2>
-        </div>
-        <div class="font-mono text-xs text-left md:text-right">
-          <div>SERIES: CA_WALLSPLAN_1F &amp; 2F</div>
-          <div>CLICK ANY SHEET FOR FULL DIMENSION &amp; WALL SCHEDULE</div>
-        </div>
-      </div>
-
-      <!-- Staggered 2-Column Architectural Grid with Parallax Offsets -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
-        
-        <!-- DWG-01 / SHEET A-101: First Floor Exterior Wall & Shell Plan -->
-        <article data-plate-id="0" data-parallax-speed="-0.04" class="drafting-plate parallax-card cursor-pointer group">
-          <div class="plate-header flex items-center justify-between px-4 py-2.5 border-b border-current font-mono text-xs transition-colors">
-            <span class="font-bold">DWG-01 // SHEET A-101: 1F EXTERIOR SHELL</span>
-            <span>1/4" = 1'-0"</span>
-          </div>
-          <!-- Schematic Viewport -->
-          <div class="relative p-6 sm:p-8 border-b border-current overflow-hidden flex items-center justify-center min-h-[290px]">
-            <div class="absolute top-2 left-3 font-mono text-[10px]">FILE: CA_WallsPlan_1F.pdf</div>
-            <div class="absolute bottom-2 right-3 font-mono text-[10px]">FOOTPRINT: 63'-8" X 40'-0"</div>
-            <svg viewBox="0 0 420 250" class="plate-svg w-full max-w-[390px] h-auto stroke-current fill-none" stroke-width="1.2">
-              <!-- Outer Dimension String Tier 1 (Overall 63'-8" & 40'-0") -->
-              <line x1="65" y1="22" x2="365" y2="22" />
-              <line x1="65" y1="17" x2="65" y2="42" />
-              <line x1="365" y1="17" x2="365" y2="42" />
-              <text x="196" y="17" font-family="JetBrains Mono" font-size="8.5" fill="currentColor" stroke="none">63'-8"</text>
-
-              <!-- Outer Dimension String Tier 2 (33'-7" / 15'-7" / 15'-9") -->
-              <line x1="65" y1="36" x2="365" y2="36" />
-              <line x1="215" y1="31" x2="215" y2="42" />
-              <line x1="290" y1="31" x2="290" y2="42" />
-              <text x="124" y="33" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">33'-7"</text>
-              <text x="238" y="33" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">15'-7"</text>
-              <text x="313" y="33" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">15'-9"</text>
-
-              <!-- Left Vertical Overall Dimension (40'-0" & 30'-1") -->
-              <line x1="32" y1="50" x2="32" y2="215" />
-              <line x1="27" y1="50" x2="60" y2="50" />
-              <line x1="27" y1="215" x2="60" y2="215" />
-              <text x="8" y="136" font-family="JetBrains Mono" font-size="8" fill="currentColor" stroke="none">40'-0"</text>
-
-              <line x1="48" y1="50" x2="48" y2="175" />
-              <line x1="44" y1="175" x2="60" y2="175" />
-              <text x="36" y="114" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none" transform="rotate(-90 36 114)">30'-1" WING</text>
-
-              <!-- 6" Exterior Double-Line Shell Footprint -->
-              <!-- Outer Perimeter -->
-              <polyline points="65,50 365,50 365,180 285,180 285,215 155,215 155,195 65,195 65,50" stroke-width="1.6" />
-              <!-- Inner 6" Wall Offset -->
-              <polyline points="71,56 359,56 359,174 279,174 279,209 161,209 161,189 71,189 71,56" stroke-width="1" />
-
-              <!-- Symmetrical 7'-0" Front Window Bays & Recessed Entry -->
-              <rect x="92" y="189" width="38" height="6" fill="currentColor" />
-              <text x="98" y="206" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">7'-0"</text>
-
-              <rect x="195" y="209" width="48" height="6" fill="currentColor" />
-              <text x="200" y="226" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">6'-3" / 7'-0"</text>
-
-              <!-- Rear Garage / Wing Projection -->
-              <line x1="285" y1="180" x2="365" y2="180" stroke-width="1.6" />
-              <line x1="285" y1="180" x2="285" y2="215" stroke-width="1.6" />
-              <text x="302" y="196" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">30'-1" PROJ.</text>
-
-              <!-- Datum Grid Bubble -->
-              <circle cx="65" cy="234" r="7" />
-              <text x="62" y="237" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">1</text>
-              <line x1="65" y1="215" x2="65" y2="227" stroke-dasharray="3 2" />
-
-              <circle cx="365" cy="234" r="7" />
-              <text x="362" y="237" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">4</text>
-              <line x1="365" y1="180" x2="365" y2="227" stroke-dasharray="3 2" />
+          <div class="plate-viewport">
+            <svg viewBox="0 0 420 260">
+              <!-- Outer Dimension Chains -->
+              <line x1="50" y1="26" x2="360" y2="26" stroke-width="0.7" />
+              <text x="175" y="21" font-size="8">63'-8" OVERALL</text>
+              <line x1="50" y1="40" x2="215" y2="40" stroke-width="0.7" />
+              <text x="115" y="36" font-size="7.5">33'-7"</text>
+              <line x1="215" y1="40" x2="290" y2="40" stroke-width="0.7" />
+              <text x="242" y="36" font-size="7.5">15'-7"</text>
+              <line x1="290" y1="40" x2="360" y2="40" stroke-width="0.7" />
+              <text x="313" y="36" font-size="7.5">15'-9"</text>
+              <!-- Left Vertical Dimension -->
+              <line x1="28" y1="55" x2="28" y2="225" stroke-width="0.7" />
+              <text x="8" y="145" font-size="8" transform="rotate(-90 16,145)">40'-0"</text>
+              <!-- Exterior Shell Double-Line Walls (6") -->
+              <polygon points="50,55 360,55 360,185 290,185 290,225 140,225 140,195 50,195" stroke-width="2" />
+              <polygon points="55,60 355,60 355,180 285,180 285,220 145,220 145,190 55,190" stroke-width="0.8" />
+              <!-- Wing Dimension Callouts -->
+              <text x="200" y="242" font-size="8">30'-1" REAR WING</text>
+              <text x="366" y="125" font-size="7.5">26'-5"</text>
+              <text x="175" y="135" font-size="9" font-weight="bold">1F EXTERIOR SHELL</text>
             </svg>
           </div>
-          <!-- Metadata Footer -->
-          <div class="p-4 flex items-center justify-between font-mono text-xs">
+          <div class="plate-body">
             <div>
-              <span class="opacity-70">SPEC:</span> <span class="font-bold">6" EXT. WALLS // 3-TIER DIMS</span>
-            </div>
-            <span class="underline underline-offset-4 font-bold">[INSPECT SHEET +]</span>
-          </div>
-        </article>
-
-        <!-- DWG-02 / SHEET A-102: First Floor Interior Partition & Room Dimension Plan -->
-        <article data-plate-id="1" data-parallax-speed="0.05" class="drafting-plate parallax-card lg:mt-20 cursor-pointer group">
-          <div class="plate-header flex items-center justify-between px-4 py-2.5 border-b border-current font-mono text-xs transition-colors">
-            <span class="font-bold">DWG-02 // SHEET A-102: 1F INTERIOR DIMS</span>
-            <span>1/4" = 1'-0"</span>
-          </div>
-          <!-- Schematic Viewport -->
-          <div class="relative p-6 sm:p-8 border-b border-current overflow-hidden flex items-center justify-center min-h-[290px]">
-            <div class="absolute top-2 left-3 font-mono text-[10px]">FILE: CA_WallsPlan_1F_INNER_DIMS.pdf</div>
-            <div class="absolute bottom-2 right-3 font-mono text-[10px]">PARTITIONS: 4" STUD / 6" PLUMB</div>
-            <svg viewBox="0 0 420 250" class="plate-svg w-full max-w-[390px] h-auto stroke-current fill-none" stroke-width="1.2">
-              <!-- Outer Shell Reference -->
-              <polyline points="55,35 365,35 365,175 280,175 280,210 145,210 145,190 55,190 55,35" stroke-width="1.5" />
-
-              <!-- 4" Interior Stud Partitions & 6" Wet/Structural Walls -->
-              <!-- Primary Living / Garage Bay Divider (25'-5" x 24'-1") -->
-              <rect x="210" y="35" width="5" height="175" fill="currentColor" />
-              <!-- Secondary Suite & Corridor Partitions (21'-6" x 18'-6" / 17'-3" x 13'-10") -->
-              <rect x="55" y="112" width="155" height="4" fill="currentColor" />
-              <rect x="132" y="112" width="4" height="78" fill="currentColor" />
-              <rect x="215" y="102" width="150" height="4" fill="currentColor" />
-
-              <!-- Door Swings (3'-0", 2'-8", 2'-6") -->
-              <!-- 3'-0" Door -->
-              <line x1="175" y1="112" x2="175" y2="92" stroke-width="1.2" />
-              <path d="M 175 92 A 20 20 0 0 1 195 112" stroke-dasharray="2 2" />
-              <!-- 2'-8" Door -->
-              <line x1="215" y1="142" x2="233" y2="142" stroke-width="1.2" />
-              <path d="M 233 142 A 18 18 0 0 1 215 160" stroke-dasharray="2 2" />
-              <!-- 2'-6" Door -->
-              <line x1="102" y1="116" x2="102" y2="132" stroke-width="1.2" />
-              <path d="M 102 132 A 16 16 0 0 0 118 116" stroke-dasharray="2 2" />
-
-              <!-- Chained Interior X/Y Dimension Lines -->
-              <!-- Top Bay X-Chain -->
-              <line x1="60" y1="54" x2="208" y2="54" stroke-dasharray="3 2" />
-              <text x="102" y="50" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">21'-6" X 18'-6"</text>
-
-              <line x1="218" y1="54" x2="360" y2="54" stroke-dasharray="3 2" />
-              <text x="252" y="50" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">25'-5" X 24'-1"</text>
-
-              <!-- Lower Bay Labels -->
-              <text x="66" y="152" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">16'-0" SUITE</text>
-              <text x="144" y="166" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">17'-3" X 13'-10"</text>
-              <text x="242" y="148" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">4" PART. / 3'-0" DR</text>
-
-              <!-- Dimension Callout Footer Note -->
-              <text x="55" y="232" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">X/Y ROOM-TO-ROOM DIMENSION CHAINS VERIFIED</text>
-            </svg>
-          </div>
-          <!-- Metadata Footer -->
-          <div class="p-4 flex items-center justify-between font-mono text-xs">
-            <div>
-              <span class="opacity-70">SPEC:</span> <span class="font-bold">4" &amp; 6" PARTITIONS // DOORS</span>
-            </div>
-            <span class="underline underline-offset-4 font-bold">[INSPECT SHEET +]</span>
-          </div>
-        </article>
-
-        <!-- DWG-03 / SHEET A-201: Second Floor Exterior Wall & Upper Shell Plan -->
-        <article data-plate-id="2" data-parallax-speed="-0.03" class="drafting-plate parallax-card cursor-pointer group">
-          <div class="plate-header flex items-center justify-between px-4 py-2.5 border-b border-current font-mono text-xs transition-colors">
-            <span class="font-bold">DWG-03 // SHEET A-201: 2F EXTERIOR SHELL</span>
-            <span>1/4" = 1'-0"</span>
-          </div>
-          <!-- Schematic Viewport -->
-          <div class="relative p-6 sm:p-8 border-b border-current overflow-hidden flex items-center justify-center min-h-[290px]">
-            <div class="absolute top-2 left-3 font-mono text-[10px]">FILE: CA_WallsPlan_2F.pdf</div>
-            <div class="absolute bottom-2 right-3 font-mono text-[10px]">UPPER WING: 19'-9" X 18'-9"</div>
-            <svg viewBox="0 0 420 250" class="plate-svg w-full max-w-[390px] h-auto stroke-current fill-none" stroke-width="1.2">
-              <!-- First Floor Roofline / Setback Ghost Reference -->
-              <rect x="65" y="42" width="290" height="165" stroke-dasharray="4 4" opacity="0.45" />
-              <text x="72" y="200" font-family="JetBrains Mono" font-size="6.8" fill="currentColor" stroke="none">1F ROOF PERIMETER BELOW (13'-1" / 11'-4" SETBACK)</text>
-
-              <!-- Stepped Second Floor Shell (6" Exterior Walls) -->
-              <polygon points="95,55 245,55 245,82 330,82 330,178 95,178" stroke-width="1.6" />
-              <polygon points="101,61 239,61 239,88 324,88 324,172 101,172" stroke-width="1" />
-
-              <!-- Top Exterior Dimension String: 6'-2" Pier | 14'-2" Bay | 6'-2" Pier -->
-              <line x1="95" y1="30" x2="245" y2="30" />
-              <line x1="95" y1="25" x2="95" y2="50" />
-              <line x1="135" y1="25" x2="135" y2="50" />
-              <line x1="205" y1="25" x2="205" y2="50" />
-              <line x1="245" y1="25" x2="245" y2="50" />
-              <text x="103" y="25" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">6'-2"</text>
-              <text x="155" y="25" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">14'-2"</text>
-              <text x="213" y="25" font-family="JetBrains Mono" font-size="7" fill="currentColor" stroke="none">6'-2"</text>
-
-              <!-- 14'-2" Centered Window Bay Highlight -->
-              <rect x="135" y="55" width="70" height="6" fill="currentColor" />
-
-              <!-- Left Vertical Dimension: 18'-9" Upper Wing -->
-              <line x1="48" y1="55" x2="48" y2="178" />
-              <line x1="43" y1="55" x2="90" y2="55" />
-              <line x1="43" y1="178" x2="90" y2="178" />
-              <text x="14" y="120" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">18'-9"</text>
-
-              <!-- Right Stepped Bay Dimensions: 16'-8" x 15'-4" -->
-              <line x1="352" y1="82" x2="352" y2="178" />
-              <line x1="334" y1="82" x2="357" y2="82" />
-              <line x1="334" y1="178" x2="357" y2="178" />
-              <text x="358" y="133" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">15'-4"</text>
-
-              <!-- Interior Reference Labels -->
-              <text x="122" y="114" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">UPPER WING: 19'-9" X 18'-9"</text>
-              <text x="242" y="142" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">BAY: 16'-8" X 15'-4"</text>
-            </svg>
-          </div>
-          <!-- Metadata Footer -->
-          <div class="p-4 flex items-center justify-between font-mono text-xs">
-            <div>
-              <span class="opacity-70">SPEC:</span> <span class="font-bold">STEPPED 2F SHELL // 14'-2" BAY</span>
-            </div>
-            <span class="underline underline-offset-4 font-bold">[INSPECT SHEET +]</span>
-          </div>
-        </article>
-
-        <!-- DWG-04 / SHEET A-202: Second Floor Interior Partition & Wet-Wall Plan -->
-        <article data-plate-id="3" data-parallax-speed="0.04" class="drafting-plate parallax-card lg:mt-20 cursor-pointer group">
-          <div class="plate-header flex items-center justify-between px-4 py-2.5 border-b border-current font-mono text-xs transition-colors">
-            <span class="font-bold">DWG-04 // SHEET A-202: 2F INTERIOR &amp; WET-WALL</span>
-            <span>1/4" = 1'-0"</span>
-          </div>
-          <!-- Schematic Viewport -->
-          <div class="relative p-6 sm:p-8 border-b border-current overflow-hidden flex items-center justify-center min-h-[290px]">
-            <div class="absolute top-2 left-3 font-mono text-[10px]">FILE: CA_WallsPlan_2F_INNER_DIMS.pdf</div>
-            <div class="absolute bottom-2 right-3 font-mono text-[10px]">WET WALL: 6" PLUMBING CHASE</div>
-            <svg viewBox="0 0 420 250" class="plate-svg w-full max-w-[390px] h-auto stroke-current fill-none" stroke-width="1.2">
-              <!-- Outer 2F Perimeter -->
-              <polygon points="75,38 245,38 245,68 345,68 345,186 75,186" stroke-width="1.5" />
-
-              <!-- 6" Thick Plumbing Wet-Wall Chase (Hatched / Solid) -->
-              <rect x="188" y="38" width="7" height="92" fill="currentColor" />
-              <text x="198" y="54" font-family="JetBrains Mono" font-size="6.8" fill="currentColor" stroke="none">6" WET WALL</text>
-
-              <!-- 4" Standard Interior Partitions -->
-              <rect x="75" y="114" width="113" height="4" fill="currentColor" />
-              <rect x="195" y="126" width="150" height="4" fill="currentColor" />
-              <rect x="255" y="68" width="4" height="58" fill="currentColor" />
-
-              <!-- Interior Door Clearances (2'-6", 2'-4", 2'-2") -->
-              <line x1="145" y1="114" x2="145" y2="98" />
-              <path d="M 145 98 A 16 16 0 0 1 161 114" stroke-dasharray="2 2" />
-              <line x1="222" y1="126" x2="222" y2="112" />
-              <path d="M 222 112 A 14 14 0 0 1 236 126" stroke-dasharray="2 2" />
-
-              <!-- Upper Bedrooms / Loft & Bath/Closet Dimensions -->
-              <text x="86" y="76" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">BED 01: 14'-7" X 13'-10"</text>
-              <text x="86" y="154" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">BED 02: 13'-5" X 12'-5"</text>
-              <text x="266" y="96" font-family="JetBrains Mono" font-size="6.8" fill="currentColor" stroke="none">BATH: 7'-3"x5'-11"</text>
-              <text x="266" y="112" font-family="JetBrains Mono" font-size="6.8" fill="currentColor" stroke="none">WIC: 6'-10"x5'-3"</text>
-              <text x="218" y="160" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">LOFT: 11'-10" X 11'-4"</text>
-
-              <!-- Bottom Door Clearance Spec Note -->
-              <text x="75" y="212" font-family="JetBrains Mono" font-size="7.5" fill="currentColor" stroke="none">INTERIOR DOOR SWINGS: 2'-6" / 2'-4" / 2'-2" CLEAR</text>
-            </svg>
-          </div>
-          <!-- Metadata Footer -->
-          <div class="p-4 flex items-center justify-between font-mono text-xs">
-            <div>
-              <span class="opacity-70">SPEC:</span> <span class="font-bold">6" WET CHASE // 2'-6"–2'-2" DRS</span>
-            </div>
-            <span class="underline underline-offset-4 font-bold">[INSPECT SHEET +]</span>
-          </div>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 03: CAPABILITIES & STANDARDS MATRIX (SWISS 1PX GRID)
-       ===================================================================== -->
-  <section id="matrix" data-sheet="SHT 03/04 [STANDARDS]" class="py-24 sm:py-32 border-b border-current">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      
-      <div class="flex flex-col md:flex-row md:items-end justify-between pb-6 mb-12 border-b border-current gap-4">
-        <div>
-          <div class="font-mono text-xs tracking-widest mb-2">// SECTION 03 — DRAFTING STANDARDS &amp; CREDENTIALS</div>
-          <h2 class="text-3xl sm:text-5xl font-black tracking-tight uppercase">DISCIPLINES &amp; STANDARDS</h2>
-        </div>
-        <div class="font-mono text-xs">CREDENTIAL: AUTODESK CERTIFIED PROFESSIONAL — AUTOCAD</div>
-      </div>
-
-      <!-- 4-Cell 1px Bordered Matrix -->
-      <div class="grid grid-cols-1 md:grid-cols-2 border-t border-l border-current">
-        
-        <!-- Cell 01 -->
-        <div class="p-6 sm:p-8 border-r border-b border-current">
-          <div class="flex items-center justify-between font-mono text-xs mb-4">
-            <span class="font-bold">[01] RESIDENTIAL ARCHITECTURAL PLANS</span>
-            <span>AIA LAYER STD</span>
-          </div>
-          <h3 class="text-xl font-bold uppercase mb-3">Two-Story Construction &amp; Permit Sets</h3>
-          <p class="font-mono text-xs leading-relaxed mb-6">
-            Complete first- and second-floor architectural wall plans, exterior shell footprints, three-tier exterior dimension strings, and window/door schedules drafted for municipal permitting and builder execution.
-          </p>
-          <div class="font-mono text-[11px] pt-3 border-t border-current flex justify-between">
-            <span>SOFTWARE: AUTOCAD / REVIT</span>
-            <span>SCALE: 1/4" = 1'-0"</span>
-          </div>
-        </div>
-
-        <!-- Cell 02 -->
-        <div class="p-6 sm:p-8 border-r border-b border-current">
-          <div class="flex items-center justify-between font-mono text-xs mb-4">
-            <span class="font-bold">[02] INTERIOR PARTITION &amp; WET-WALL LAYOUTS</span>
-            <span>IRC / IBC COMPLIANT</span>
-          </div>
-          <h3 class="text-xl font-bold uppercase mb-3">Room-to-Room X/Y Dimension Chains</h3>
-          <p class="font-mono text-xs leading-relaxed mb-6">
-            Accurate differentiation of 4" interior stud partitions and 6" plumbing/structural wet walls, chained X/Y room dimensions, bath/closet clearances, and verified door swing arcs.
-          </p>
-          <div class="font-mono text-[11px] pt-3 border-t border-current flex justify-between">
-            <span>WALL TYPES: 4" &amp; 6" NOM.</span>
-            <span>TOLERANCE: ±1/16"</span>
-          </div>
-        </div>
-
-        <!-- Cell 03 -->
-        <div class="p-6 sm:p-8 border-r border-b border-current">
-          <div class="flex items-center justify-between font-mono text-xs mb-4">
-            <span class="font-bold">[03] CAD STANDARDS &amp; SHEET MANAGEMENT</span>
-            <span>AUTODESK CERTIFIED</span>
-          </div>
-          <h3 class="text-xl font-bold uppercase mb-3">Annotative Scaling &amp; Plot Style Control</h3>
-          <p class="font-mono text-xs leading-relaxed mb-6">
-            Disciplined XREF management, standardized CTB lineweight hierarchies, dynamic architectural blocks, and clean paper-space viewport layouts engineered for crisp monochrome plotting.
-          </p>
-          <div class="font-mono text-[11px] pt-3 border-t border-current flex justify-between">
-            <span>FORMATS: .DWG / .DXF / .PDF</span>
-            <span>CTB: MONOCHROME</span>
-          </div>
-        </div>
-
-        <!-- Cell 04 -->
-        <div class="p-6 sm:p-8 border-r border-b border-current">
-          <div class="flex items-center justify-between font-mono text-xs mb-4">
-            <span class="font-bold">[04] AS-BUILT &amp; REDLINE CONVERSION</span>
-            <span>FIELD TO CAD</span>
-          </div>
-          <h3 class="text-xl font-bold uppercase mb-3">Legacy Blueprint &amp; Sketch Digitization</h3>
-          <p class="font-mono text-xs leading-relaxed mb-6">
-            Rapid conversion of field measurements, hand-marked redlines, and PDF plan sets into fully editable, dimensionally verified AutoCAD vector drawings ready for remodel or addition packages.
-          </p>
-          <div class="font-mono text-[11px] pt-3 border-t border-current flex justify-between">
-            <span>TURNAROUND: 24–72 HRS</span>
-            <span>100% VECTOR CAD</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       SECTION 04: ENGINEERING TITLE BLOCK FOOTER & DIRECT INQUIRY
-       ===================================================================== -->
-  <section id="title-block" data-sheet="SHT 04/04 [TITLE_BLOCK]" class="py-24 pb-32">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      
-      <div class="font-mono text-xs tracking-widest mb-4">// SECTION 04 — OFFICIAL ARCHITECTURAL DRAWING TITLE BLOCK</div>
-
-      <!-- Authentic Architectural/Engineering Title Block Table -->
-      <div class="border-2 border-current">
-        <!-- Top Row: Main Call to Action & Direct Contact -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-current">
-          <div class="lg:col-span-7 p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-current flex flex-col justify-between">
-            <div>
-              <span class="font-mono text-xs border border-current px-2 py-0.5 inline-block mb-4 font-bold">AUTODESK CERTIFIED PROFESSIONAL — AUTOCAD</span>
-              <h2 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none mb-4">
-                COMMISSION CAD DRAFTING SET
-              </h2>
-              <p class="font-mono text-xs sm:text-sm max-w-lg leading-relaxed">
-                Available for residential builders, architectural designers, and engineering firms in Greater Houston and nationwide requiring accurate AutoCAD wall plans, interior dimension sheets, and permit sets.
+              <h3 class="plate-title">First Floor — Exterior Wall Plan</h3>
+              <p class="plate-desc">
+                Primary 63'-8" × 40'-0" perimeter shell with 6" exterior wall assemblies, stepped rear wing (30'-1"), and three-tier exterior string dimensioning.
               </p>
             </div>
-            
-            <div class="mt-8 flex flex-wrap items-center gap-4">
-              <button id="copy-email-btn" class="btn-cad px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer">
-                COPY EMAIL: CARL.AVALOS@CAD-DRAFTING.IO
-              </button>
-              <button id="open-inquiry-btn" class="btn-cad px-5 py-3 font-mono text-xs uppercase tracking-wider cursor-pointer">
-                [TRANSMIT BRIEF ↗]
-              </button>
+            <div class="plate-footer">
+              <span>SCALE: 1/4" = 1'-0"</span>
+              <span>[INSPECT SHEET +]</span>
             </div>
-            <div id="copy-feedback" class="font-mono text-xs mt-3 h-4 font-bold"></div>
           </div>
+        </article>
 
-          <!-- Right Column: Structured Engineering Metadata Cells -->
-          <div class="lg:col-span-5 grid grid-cols-2 font-mono text-xs">
-            <div class="p-4 border-b border-r border-current">
-              <div class="text-[10px] opacity-70 mb-1">DRAFTER / ARCHITECTURAL CAD</div>
-              <div class="font-bold">CARL AVALOS, JR.</div>
+        <!-- PLATE 02 -->
+        <article class="plate-card" data-parallax-speed="-0.03" data-plate="1">
+          <div class="plate-header">
+            <span>DWG-02 // SHEET A-102</span>
+            <span>CA_WallsPlan_1F_INNER_DIMS.pdf</span>
+          </div>
+          <div class="plate-viewport">
+            <svg viewBox="0 0 420 260">
+              <!-- Outer Perimeter -->
+              <polygon points="50,45 360,45 360,180 290,180 290,220 140,220 140,190 50,190" stroke-width="1.8" />
+              <!-- Interior Partitions (4" & 6") -->
+              <line x1="175" y1="45" x2="175" y2="190" stroke-width="1.4" />
+              <line x1="265" y1="45" x2="265" y2="180" stroke-width="1.4" />
+              <line x1="50" y1="125" x2="175" y2="125" stroke-width="1.2" />
+              <line x1="175" y1="145" x2="290" y2="145" stroke-width="1.2" />
+              <!-- Door Swing Arcs -->
+              <path d="M 175,95 A 20,20 0 0,1 195,115" stroke-width="0.8" stroke-dasharray="2 2" />
+              <line x1="175" y1="95" x2="195" y2="95" stroke-width="1" />
+              <path d="M 265,110 A 18,18 0 0,0 247,128" stroke-width="0.8" stroke-dasharray="2 2" />
+              <line x1="265" y1="110" x2="247" y2="110" stroke-width="1" />
+              <!-- Room Dimension Strings -->
+              <text x="78" y="88" font-size="8">25'-5" × 24'-1"</text>
+              <text x="78" y="160" font-size="8">17'-3" × 13'-10"</text>
+              <text x="192" y="98" font-size="8">21'-6" × 18'-6"</text>
+              <text x="285" y="115" font-size="8">16'-0" BAY</text>
+              <text x="192" y="185" font-size="7.5">4" / 6" PARTITIONS</text>
+            </svg>
+          </div>
+          <div class="plate-body">
+            <div>
+              <h3 class="plate-title">First Floor — Interior Partition &amp; Room Dims</h3>
+              <p class="plate-desc">
+                Complete interior framing layout distinguishing 4" stud partitions from 6" wet/structural walls, clear room spans, and 3'-0" / 2'-8" / 2'-6" door swings.
+              </p>
             </div>
-            <div class="p-4 border-b border-current">
-              <div class="text-[10px] opacity-70 mb-1">CERTIFICATION</div>
-              <div class="font-bold">AUTODESK ACP — AUTOCAD</div>
-            </div>
-            <div class="p-4 border-b border-r border-current">
-              <div class="text-[10px] opacity-70 mb-1">PRIMARY UNITS</div>
-              <div class="font-bold">ARCHITECTURAL [FEET-INCHES]</div>
-            </div>
-            <div class="p-4 border-b border-current">
-              <div class="text-[10px] opacity-70 mb-1">DELIVERABLES</div>
-              <div class="font-bold">.DWG / .DXF / .RVT / .PDF</div>
-            </div>
-            <div class="p-4 border-b border-r border-current">
-              <div class="text-[10px] opacity-70 mb-1">LOCATION / TZ</div>
-              <div class="font-bold">GREATER HOUSTON, TX [CST]</div>
-            </div>
-            <div class="p-4 border-b border-current">
-              <div class="text-[10px] opacity-70 mb-1">PROJECT SERIES</div>
-              <div class="font-bold">CA_WALLSPLAN_1F–2F</div>
-            </div>
-            <div class="col-span-2 p-4 flex items-center justify-between">
-              <div>
-                <div class="text-[10px] opacity-70">ARCHITECTURAL SCALE &amp; NORTH</div>
-                <div class="font-bold">1/4" = 1'-0" // PLAN NORTH</div>
-              </div>
-              <!-- Standard Architectural North Arrow & Scale Bar Symbol SVG -->
-              <svg viewBox="0 0 80 36" class="w-20 h-9 stroke-current fill-none" stroke-width="1.2">
-                <circle cx="20" cy="18" r="13" />
-                <line x1="20" y1="2" x2="20" y2="34" />
-                <line x1="4" y1="18" x2="36" y2="18" />
-                <polygon points="20,5 15,18 20,15 25,18" fill="currentColor" />
-                <rect x="44" y="14" width="16" height="8" fill="currentColor" />
-                <rect x="60" y="14" width="16" height="8" />
-              </svg>
+            <div class="plate-footer">
+              <span>SCALE: 1/4" = 1'-0"</span>
+              <span>[INSPECT SHEET +]</span>
             </div>
           </div>
-        </div>
+        </article>
+
+        <!-- PLATE 03 -->
+        <article class="plate-card" data-parallax-speed="0.03" data-plate="2">
+          <div class="plate-header">
+            <span>DWG-03 // SHEET A-201</span>
+            <span>CA_WallsPlan_2F.pdf</span>
+          </div>
+          <div class="plate-viewport">
+            <svg viewBox="0 0 420 260">
+              <!-- Bay Window Dimension String -->
+              <line x1="85" y1="32" x2="145" y2="32" stroke-width="0.7" />
+              <text x="103" y="27" font-size="7.5">6'-2"</text>
+              <line x1="145" y1="32" x2="265" y2="32" stroke-width="0.7" />
+              <text x="190" y="27" font-size="7.5">14'-2" BAY</text>
+              <line x1="265" y1="32" x2="325" y2="32" stroke-width="0.7" />
+              <text x="283" y="27" font-size="7.5">6'-2"</text>
+              <!-- Second Floor Stepped Envelope -->
+              <polygon points="85,48 325,48 325,165 275,165 275,212 125,212 125,175 85,175" stroke-width="2" />
+              <polygon points="90,53 320,53 320,160 270,160 270,207 130,207 130,170 90,170" stroke-width="0.8" />
+              <!-- Lower Roof Setback Reference -->
+              <polyline points="55,175 85,175" stroke-width="0.8" stroke-dasharray="4 3" />
+              <polyline points="325,165 360,165" stroke-width="0.8" stroke-dasharray="4 3" />
+              <text x="160" y="130" font-size="9" font-weight="bold">2F STEPPED SHELL</text>
+              <text x="165" y="228" font-size="8">19'-9" × 18'-9" WING</text>
+              <text x="332" y="112" font-size="7.5">16'-8"</text>
+            </svg>
+          </div>
+          <div class="plate-body">
+            <div>
+              <h3 class="plate-title">Second Floor — Exterior Wall Plan</h3>
+              <p class="plate-desc">
+                Upper-story stepped perimeter featuring a symmetrical 14'-2" window bay flanked by 6'-2" piers, 19'-9" × 18'-9" south wing, and lower-roof setback lines.
+              </p>
+            </div>
+            <div class="plate-footer">
+              <span>SCALE: 1/4" = 1'-0"</span>
+              <span>[INSPECT SHEET +]</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PLATE 04 -->
+        <article class="plate-card" data-parallax-speed="-0.04" data-plate="3">
+          <div class="plate-header">
+            <span>DWG-04 // SHEET A-202</span>
+            <span>CA_WallsPlan_2F_INNER_DIMS.pdf</span>
+          </div>
+          <div class="plate-viewport">
+            <svg viewBox="0 0 420 260">
+              <!-- Outer 2F Envelope -->
+              <polygon points="85,45 325,45 325,165 275,165 275,212 125,212 125,175 85,175" stroke-width="1.8" />
+              <!-- Upper Bedroom & Bath Partitions -->
+              <line x1="195" y1="45" x2="195" y2="145" stroke-width="1.2" />
+              <line x1="85" y1="120" x2="195" y2="120" stroke-width="1.2" />
+              <!-- 6" Wet Wall Chase -->
+              <line x1="235" y1="105" x2="325" y2="105" stroke-width="2.2" />
+              <line x1="235" y1="105" x2="235" y2="165" stroke-width="1.2" />
+              <!-- Closet & Hallway Partitions -->
+              <line x1="165" y1="145" x2="275" y2="145" stroke-width="1.2" />
+              <!-- Door Swings -->
+              <path d="M 195,80 A 16,16 0 0,0 179,96" stroke-width="0.8" stroke-dasharray="2 2" />
+              <path d="M 235,125 A 16,16 0 0,1 251,141" stroke-width="0.8" stroke-dasharray="2 2" />
+              <!-- Dimension Strings -->
+              <text x="102" y="85" font-size="7.5">14'-7" × 13'-10"</text>
+              <text x="215" y="78" font-size="7.5">13'-5" × 12'-5"</text>
+              <text x="245" y="136" font-size="7">7'-3" × 5'-11"</text>
+              <text x="165" y="185" font-size="7.5">11'-10" × 11'-4"</text>
+            </svg>
+          </div>
+          <div class="plate-body">
+            <div>
+              <h3 class="plate-title">Second Floor — Interior Partition &amp; Wet-Wall Plan</h3>
+              <p class="plate-desc">
+                Second-story suite zoning, 6" plumbing wet-wall chase alignment, walk-in closet clearances (7'-3" × 5'-11"), and 2'-6" / 2'-4" / 2'-2" interior door clearances.
+              </p>
+            </div>
+            <div class="plate-footer">
+              <span>SCALE: 1/4" = 1'-0"</span>
+              <span>[INSPECT SHEET +]</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 02: EXTENDED DESIGN & 3D VISUALIZATION ARCHIVE -->
+    <section id="archive" class="archive-section">
+      <div class="section-header">
+        <h2>02 // EXTENDED DESIGN &amp; 3D VISUALIZATION ARCHIVE</h2>
+        <span>SOURCE: GOOGLE SLIDES PRESENTATION DECK</span>
       </div>
 
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       FULL-SCREEN TECHNICAL SHEET INSPECTION MODAL
-       ===================================================================== -->
-  <div id="inspection-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-6" style="background-color: var(--bg);">
-    <div class="w-full max-w-6xl max-h-[92vh] border-2 border-current flex flex-col overflow-hidden" style="background-color: var(--bg);">
-      
-      <!-- Modal Top Header -->
-      <div class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-current font-mono text-xs">
-        <div class="flex items-center gap-3">
-          <span class="font-bold" id="modal-plate-code">DWG-01 // SHEET A-101</span>
-          <span>—</span>
-          <span id="modal-plate-title" class="uppercase font-bold">FIRST FLOOR EXTERIOR WALL &amp; SHELL PLAN</span>
+      <div class="archive-banner">
+        <div class="archive-banner-info">
+          <span class="archive-banner-tag">// MULTI-DISCIPLINARY PORTFOLIO DECK (11 SLIDES)</span>
+          <h3>3D HARD-SURFACE MODELING, TECHNICAL VIDEO &amp; PRINT PRODUCTION</h3>
+          <p>
+            Beyond 2D architectural CAD drafting, explore complete 3D product renders, low-poly game assets, instructional LMS animations, and civic print production work compiled in the full presentation deck.
+          </p>
         </div>
-        <button id="close-modal-btn" class="btn-cad px-3 py-1 font-bold uppercase cursor-pointer">
-          [ESC / CLOSE X]
-        </button>
+        <a class="btn-solid" href="https://docs.google.com/presentation/d/1frE67mwjidk_M7HStG-HsOszl9ZOWk4H_PpUZH7ZdZA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+          OPEN FULL PRESENTATION DECK ↗
+        </a>
       </div>
 
-      <!-- Modal Content Body (Scrollable) -->
-      <div class="overflow-y-auto grid grid-cols-1 lg:grid-cols-12 flex-1">
-        <!-- Left 7 Cols: Zoomed Schematic Viewport with Grid -->
-        <div class="lg:col-span-7 relative p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-current flex flex-col justify-between min-h-[320px]">
-          <div class="absolute inset-0 cad-subgrid-bg pointer-events-none"></div>
-          <div class="relative z-10 flex justify-between font-mono text-[11px]">
-            <span id="modal-fig-label">SOURCE: CA_WallsPlan_1F.pdf</span>
-            <span id="modal-scale-label">SCALE: 1/4" = 1'-0"</span>
-          </div>
-          
-          <div id="modal-svg-container" class="relative z-10 my-6 flex items-center justify-center">
-            <!-- Injected via JS -->
-          </div>
-
-          <div class="relative z-10 flex flex-wrap justify-between gap-2 font-mono text-[10px] pt-3 border-t border-current">
-            <span>UNITS: ARCHITECTURAL (FEET-INCHES)</span>
-            <span>DRAWN BY: C. AVALOS, JR.</span>
-          </div>
-        </div>
-
-        <!-- Right 5 Cols: Wall & Opening Schedule Table & Drafting Notes -->
-        <div class="lg:col-span-5 p-6 font-mono text-xs flex flex-col justify-between space-y-6">
+      <div class="archive-grid">
+        <div class="archive-item">
           <div>
-            <div class="font-bold uppercase pb-2 mb-3 border-b border-current">01. ARCHITECTURAL SHEET SUMMARY</div>
-            <p id="modal-description" class="leading-relaxed mb-6"></p>
+            <div class="archive-item-head">
+              <span>SLIDE 07 // 3D HARD-SURFACE</span>
+              <span>BLENDER</span>
+            </div>
+            <h4>Dual Band Radio</h4>
+            <p>Fully textured 3D hardware model engineered with detailed physical controls and custom UX/UI screen elements.</p>
+          </div>
+          <div class="archive-item-meta">TOOLSET: BLENDER // PBR TEXTURING &amp; UI</div>
+        </div>
 
-            <div class="font-bold uppercase pb-2 mb-3 border-b border-current">02. WALL &amp; OPENING SPECIFICATION SCHEDULE</div>
-            <table class="w-full border-collapse border border-current text-[11px] mb-6">
+        <div class="archive-item">
+          <div>
+            <div class="archive-item-head">
+              <span>SLIDE 08 // PRODUCT VIZ</span>
+              <span>COMMERCIAL</span>
+            </div>
+            <h4>CHI Care Collection</h4>
+            <p>Real-world consumer product packaging and bottle geometry brought to life through studio 3D visualization.</p>
+          </div>
+          <div class="archive-item-meta">CLIENT: FAROUK SYSTEMS // 3D RENDERING</div>
+        </div>
+
+        <div class="archive-item">
+          <div>
+            <div class="archive-item-head">
+              <span>SLIDE 09 // GAME-READY 3D</span>
+              <span>1,599 VERTS</span>
+            </div>
+            <h4>Porsche 911 Carrera</h4>
+            <p>Optimized hard-surface automotive mesh balancing organic body curvature with strict real-time polygon budgets.</p>
+          </div>
+          <div class="archive-item-meta">TOPOLOGY: 1,599 VERTICES // 1,372 FACES</div>
+        </div>
+
+        <div class="archive-item">
+          <div>
+            <div class="archive-item-head">
+              <span>SLIDES 03 &amp; 05 // LMS MEDIA</span>
+              <span>3D &amp; 2D</span>
+            </div>
+            <h4>Election Training Videos &amp; Manuals</h4>
+            <p>Custom 3D instructional animations and technical 2D diagrams produced for Learning Management Systems and election manuals.</p>
+          </div>
+          <div class="archive-item-meta">ORG: HARRIS COUNTY CLERK'S OFFICE</div>
+        </div>
+
+        <div class="archive-item">
+          <div>
+            <div class="archive-item-head">
+              <span>SLIDES 04 &amp; 06 // PRINT &amp; VECTOR</span>
+              <span>2026 ELECTION</span>
+            </div>
+            <h4>Official Pin &amp; "I Voted" Sticker</h4>
+            <p>Production-ready vector specifications for the 2026 Election Official enamel pin and November 2026 Early Voting sticker.</p>
+          </div>
+          <div class="archive-item-meta">DELIVERABLE: DIE-STRUCK PIN &amp; PRINT</div>
+        </div>
+
+        <div class="archive-item">
+          <div>
+            <div class="archive-item-head">
+              <span>SLIDE 02 // SOFTWARE MATRIX</span>
+              <span>FULL PIPELINE</span>
+            </div>
+            <h4>CAD, 3D &amp; Full-Stack Stack</h4>
+            <p>AutoCAD, Civil 3D, Fusion 360, FreeCAD, Blender, Maya, ZBrush, Cinema 4D, Unreal Engine, Unity, Adobe CC, and Full-Stack Web.</p>
+          </div>
+          <div class="archive-item-meta">
+            <a class="tb-link" href="https://docs.google.com/presentation/d/1frE67mwjidk_M7HStG-HsOszl9ZOWk4H_PpUZH7ZdZA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">INSPECT ALL 11 SLIDES ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: ARCHITECTURAL TITLE BLOCK FOOTER -->
+    <footer id="title-block" class="title-block">
+      <div class="tb-col">
+        <div class="tb-cell">
+          <span class="spec-label">DRAFTSMAN / DESIGNER OF RECORD</span>
+          <strong>CARL AVALOS, JR. — AUTODESK CERTIFIED PROFESSIONAL (AUTOCAD)</strong>
+        </div>
+        <div class="tb-cell">
+          <span class="spec-label">EXTERNAL PORTFOLIO ARCHIVES</span>
+          <a class="tb-link" href="https://docs.google.com/presentation/d/1frE67mwjidk_M7HStG-HsOszl9ZOWk4H_PpUZH7ZdZA/edit?usp=sharing" target="_blank" rel="noopener noreferrer">GOOGLE SLIDES DESIGN DECK ↗</a>
+          &nbsp;//&nbsp;
+          <a class="tb-link" href="https://carljr9.artstation.com/" target="_blank" rel="noopener noreferrer">ARTSTATION 3D PORTFOLIO ↗</a>
+        </div>
+      </div>
+      <div class="tb-col">
+        <div class="tb-cell">
+          <span class="spec-label">DRAWING SET</span>
+          <strong>RESIDENTIAL WALL &amp; DIMENSION PLANS (1F &amp; 2F)</strong>
+        </div>
+        <div class="tb-cell">
+          <span class="spec-label">LOCATION &amp; JURISDICTION</span>
+          <strong>NEW CANEY / GREATER HOUSTON, TX</strong>
+        </div>
+      </div>
+      <div class="tb-col">
+        <div class="tb-cell">
+          <span class="spec-label">PROJECTION &amp; UNITS</span>
+          <strong>ORTHOGRAPHIC 2D // FEET &amp; INCHES</strong>
+        </div>
+        <div class="tb-cell">
+          <span class="spec-label">CHECKED BY // REV</span>
+          <strong>CAJ // ISSUE 2026-12</strong>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- FULL-SCREEN SHEET INSPECTION MODAL -->
+  <div id="inspection-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <div class="modal-bar">
+        <span id="modal-sheet-id">SHEET A-101 // INSPECTION VIEW</span>
+        <button id="modal-close-btn" class="modal-close" type="button">[ESC / CLOSE X]</button>
+      </div>
+      <div class="modal-content">
+        <div id="modal-svg-container" class="modal-canvas"></div>
+        <div class="modal-specs">
+          <div>
+            <span class="spec-label" id="modal-file-ref">SOURCE FILE</span>
+            <h3 class="plate-title" id="modal-title" style="margin-top: 4px;">Sheet Title</h3>
+            <p class="plate-desc" id="modal-summary" style="margin-top: 8px;">Summary</p>
+            <table class="bom-table">
               <thead>
-                <tr class="border-b border-current">
-                  <th class="p-2 text-left border-r border-current">ELEMENT</th>
-                  <th class="p-2 text-left border-r border-current">SPECIFICATION</th>
-                  <th class="p-2 text-left">DIM / TOL</th>
+                <tr>
+                  <th>ELEMENT / TAG</th>
+                  <th>SPECIFICATION / DIMENSION</th>
                 </tr>
               </thead>
-              <tbody id="modal-bom-body">
-                <!-- Injected via JS -->
-              </tbody>
+              <tbody id="modal-bom-body"></tbody>
             </table>
-
-            <div class="font-bold uppercase pb-2 mb-2 border-b border-current">03. DRAFTING &amp; DIMENSIONING NOTES</div>
-            <ul id="modal-notes-list" class="list-disc pl-4 space-y-1.5 text-[11px]">
-              <!-- Injected via JS -->
-            </ul>
           </div>
-
-          <div class="pt-4 border-t border-current flex justify-between items-center text-[11px]">
-            <span id="modal-software">DRAWN BY: C. AVALOS, JR.</span>
-            <span class="font-bold">ISSUED FOR CONSTRUCTION</span>
+          <div style="border-top: 1px solid var(--fg); padding-top: 12px; font-size: 11px;">
+            <strong>DRAFTING NOTES:</strong> Verify all rough openings and field dimensions prior to framing fabrication. Do not scale directly off uncalibrated screen projections.
           </div>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- =====================================================================
-       INQUIRY TRANSMISSION MODAL (NO ALERT() USED)
-       ===================================================================== -->
-  <div id="inquiry-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background-color: var(--bg);">
-    <div class="w-full max-w-lg border-2 border-current p-6 font-mono" style="background-color: var(--bg);">
-      <div class="flex items-center justify-between pb-3 mb-5 border-b border-current text-xs">
-        <span class="font-bold">TRANSMIT CAD PROJECT BRIEF — CARL AVALOS, JR.</span>
-        <button id="close-inquiry-btn" class="btn-cad px-2.5 py-1 font-bold cursor-pointer">[X]</button>
-      </div>
-      <form id="inquiry-form" class="space-y-4 text-xs">
-        <div>
-          <label class="block mb-1 font-bold">01. CLIENT / STUDIO NAME *</label>
-          <input type="text" required placeholder="E.G. HOUSTON RESIDENTIAL DESIGN GROUP" class="w-full p-2.5 border border-current bg-transparent focus:outline-none" />
-        </div>
-        <div>
-          <label class="block mb-1 font-bold">02. RETURN EMAIL *</label>
-          <input type="email" required placeholder="ARCHITECT@STUDIO.COM" class="w-full p-2.5 border border-current bg-transparent focus:outline-none" />
-        </div>
-        <div>
-          <label class="block mb-1 font-bold">03. PROJECT SCOPE &amp; SHEET REQUIREMENTS *</label>
-          <textarea rows="3" required placeholder="SPECIFY FLOOR PLAN SQ. FT., DELIVERABLE FORMAT (.DWG/.PDF), AND SCHEDULE..." class="w-full p-2.5 border border-current bg-transparent focus:outline-none"></textarea>
-        </div>
-        <div class="pt-2 flex items-center justify-between">
-          <span id="inquiry-status" class="font-bold"></span>
-          <button type="submit" class="btn-cad px-5 py-2.5 font-bold uppercase cursor-pointer">
-            SEND TRANSMITTAL →
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       VANILLA JAVASCRIPT: PARALLAX ENGINE, HUD TRACKING & INTERACTIVITY
-       ===================================================================== -->
   <script>
-    (function () {
-      // 1. Carl Avalos, Jr. Residential Floor Plan Technical Data for Inspection Modal
-      const platesData = [
-        {
-          code: "DWG-01 // SHEET A-101",
-          title: "FIRST FLOOR EXTERIOR WALL & SHELL PLAN",
-          fig: "SOURCE: CA_WallsPlan_1F.pdf // EXTERIOR SHELL",
-          scale: "SCALE: 1/4\" = 1'-0\"",
-          software: "DRAWN BY: C. AVALOS, JR. [AUTOCAD]",
-          description: "Two-story residential first-floor shell layout featuring an overall 63'-8\" x 40'-0\" primary footprint with a recessed front entry/porch, 30'-1\" rear garage/wing projection, and three-tier exterior dimension strings.",
-          bom: [
-            { item: "01. EXT. WALLS", spec: "6\" Nominal Wood/Masonry Exterior Shell", tol: "6\" TYP" },
-            { item: "02. OVERALL FOOTPRINT", spec: "Primary Envelope & Rear Garage Wing", tol: "63'-8\" x 40'-0\"" },
-            { item: "03. MAIN BAY STRING", spec: "Three-Tier Exterior Structural Bays", tol: "33'-7\"/15'-7\"/15'-9\"" },
-            { item: "04. FENESTRATION", spec: "Symmetrical Front & Side Window Bays", tol: "7'-0\" / 6'-3\"" }
-          ],
-          notes: [
-            "Exterior dimension strings dimensioned to outside face of 6\" framing/sheathing.",
-            "Verify 30'-1\" rear wing projection and recessed entry slab setbacks prior to pour.",
-            "All window rough openings centered on structural grid datum lines."
-          ]
-        },
-        {
-          code: "DWG-02 // SHEET A-102",
-          title: "FIRST FLOOR INTERIOR PARTITION & ROOM DIMENSION PLAN",
-          fig: "SOURCE: CA_WallsPlan_1F_INNER_DIMS.pdf // INTERIOR DIMS",
-          scale: "SCALE: 1/4\" = 1'-0\"",
-          software: "DRAWN BY: C. AVALOS, JR. [AUTOCAD]",
-          description: "First-floor interior partition layout detailing 4\" interior stud partitions and 6\" plumbing/structural walls, room-to-room X/Y dimension chains, and standardized interior door swing clearances.",
-          bom: [
-            { item: "01. INT. PARTITIONS", spec: "4\" Nominal Interior Stud Partition Walls", tol: "4\" TYP" },
-            { item: "02. PLUMB/STRUCT WALL", spec: "6\" Acoustic & Plumbing Chase Walls", tol: "6\" TYP" },
-            { item: "03. PRIMARY ROOM BAYS", spec: "Living/Garage & Secondary Suite Chains", tol: "25'-5\"x24'-1\"" },
-            { item: "04. DOOR SCHEDULE", spec: "Standard Interior & Entry Swing Arcs", tol: "3'-0\"/2'-8\"/2'-6\"" }
-          ],
-          notes: [
-            "Interior X/Y dimension chains measured face-to-face of finished partition framing.",
-            "Secondary suites dimensioned at 21'-6\" x 18'-6\" & 16'-0\"; service corridor at 17'-3\" x 13'-10\".",
-            "Maintain minimum 4\" latch-side framing clearance at all 3'-0\", 2'-8\", and 2'-6\" doors."
-          ]
-        },
-        {
-          code: "DWG-03 // SHEET A-201",
-          title: "SECOND FLOOR EXTERIOR WALL & UPPER SHELL PLAN",
-          fig: "SOURCE: CA_WallsPlan_2F.pdf // UPPER SHELL",
-          scale: "SCALE: 1/4\" = 1'-0\"",
-          software: "DRAWN BY: C. AVALOS, JR. [AUTOCAD]",
-          description: "Upper-level residential footprint showing stepped floor plate geometry over the first-floor roof perimeter, featuring a 19'-9\" x 18'-9\" upper wing, 16'-8\" x 15'-4\" main bay, and symmetrical facade piers.",
-          bom: [
-            { item: "01. UPPER EXT. WALLS", spec: "6\" Nominal Upper-Level Exterior Framing", tol: "6\" TYP" },
-            { item: "02. UPPER WING SHELL", spec: "Primary Upper-Level Stepped Wing", tol: "19'-9\" x 18'-9\"" },
-            { item: "03. MAIN UPPER BAY", spec: "Secondary Stepped Upper Floor Bay", tol: "16'-8\" x 15'-4\"" },
-            { item: "04. FACADE WINDOW BAY", spec: "Centered Bay Flanked by 6'-2\" Piers", tol: "14'-2\" CLEAR" }
-          ],
-          notes: [
-            "Align load-bearing second-floor exterior walls directly over first-floor bearing lines.",
-            "Roof setbacks of 13'-1\" and 11'-4\" flashed and counter-flashed per architectural detail.",
-            "14'-2\" centered window bay flanked symmetrically by 6'-2\" structural wall piers."
-          ]
-        },
-        {
-          code: "DWG-04 // SHEET A-202",
-          title: "SECOND FLOOR INTERIOR PARTITION & WET-WALL PLAN",
-          fig: "SOURCE: CA_WallsPlan_2F_INNER_DIMS.pdf // 2F PARTITIONS",
-          scale: "SCALE: 1/4\" = 1'-0\"",
-          software: "DRAWN BY: C. AVALOS, JR. [AUTOCAD]",
-          description: "Second-floor interior space planning featuring 4\" standard partitions and 6\" wet-wall plumbing chases, upper bedrooms and loft room dimensions, bath/closet clearances, and compact interior door swings.",
-          bom: [
-            { item: "01. WET-WALL CHASE", spec: "6\" Plumbing Supply & Vent Chase Wall", tol: "6\" TYP" },
-            { item: "02. BEDROOM / LOFT", spec: "Upper Bedrooms & Central Loft Bays", tol: "14'-7\"x13'-10\"" },
-            { item: "03. BATH & CLOSET", spec: "Upper Bath (7'-3\"x5'-11\") & WIC (6'-10\"x5'-3\")", tol: "±1/16\"" },
-            { item: "04. INT. DOOR SWINGS", spec: "Bedroom, Bath & Closet Clearances", tol: "2'-6\"/2'-4\"/2'-2\"" }
-          ],
-          notes: [
-            "6\" wet-wall chase aligned vertically with first-floor plumbing stack core.",
-            "Secondary upper bedroom dimensioned at 13'-5\" x 12'-5\"; loft bay at 11'-10\" x 11'-4\".",
-            "Verify 2'-6\", 2'-4\", and 2'-2\" interior door swings clear all bath fixtures and closet shelving."
-          ]
-        }
-      ];
+    // ================= 1. THEME INVERT TOGGLE =================
+    const invertBtn = document.getElementById('invert-toggle');
+    invertBtn.addEventListener('click', () => {
+      const isInverted = document.body.classList.toggle('inverted');
+      invertBtn.textContent = isInverted ? '[INVERT: ON]' : '[INVERT: OFF]';
+      invertBtn.classList.toggle('active', isInverted);
+    });
 
-      // 2. Invert Theme Toggle (White-on-Black Blueprint vs Black-on-White Vellum)
-      const htmlEl = document.documentElement;
-      const invertBtn = document.getElementById('invert-toggle');
-      let isInverted = false;
+    // ================= 2. MULTI-LAYER PARALLAX ENGINE =================
+    const gridLayer = document.getElementById('parallax-grid');
+    const wireLayer = document.getElementById('parallax-wireframe');
+    const datumDisplay = document.getElementById('scroll-datum');
+    const plateCards = document.querySelectorAll('.plate-card');
 
-      invertBtn.addEventListener('click', () => {
-        isInverted = !isInverted;
-        htmlEl.classList.toggle('inverted', isInverted);
-        invertBtn.textContent = isInverted ? '[INVERT: ON]' : '[INVERT: OFF]';
-      });
+    let ticking = false;
+    function updateParallax() {
+      const scrollY = window.scrollY;
+      datumDisplay.textContent = `DATUM Z: +${String(Math.round(scrollY)).padStart(4, '0')}mm`;
 
-      // 3. Smooth requestAnimationFrame Parallax & Live HUD Engine
-      const bgGrid = document.getElementById('parallax-bg-grid');
-      const midCad = document.getElementById('parallax-mid-cad');
-      const fgHero = document.getElementById('parallax-fg-hero');
-      const parallaxCards = document.querySelectorAll('.parallax-card');
+      gridLayer.style.transform = `translate3d(0, ${-scrollY * 0.18}px, 0)`;
+      wireLayer.style.transform = `translate3d(0, ${-scrollY * 0.35}px, 0) rotate(${scrollY * 0.03}deg)`;
 
-      const hudCoords = document.getElementById('hud-coords');
-      const hudElev = document.getElementById('hud-elev');
-      const hudSheet = document.getElementById('hud-sheet');
-      const scrollProgressText = document.getElementById('scroll-progress-text');
-      const scrollProgressBar = document.getElementById('scroll-progress-bar');
-      const sections = document.querySelectorAll('section[data-sheet]');
-
-      let currentScrollY = window.scrollY;
-      let targetScrollY = window.scrollY;
-      let mouseX = 0;
-      let mouseY = 0;
-
-      window.addEventListener('scroll', () => {
-        targetScrollY = window.scrollY;
-      }, { passive: true });
-
-      window.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        const padX = String(Math.round(mouseX)).padStart(4, '0');
-        const padY = String(Math.round(mouseY + targetScrollY)).padStart(4, '0');
-        hudCoords.textContent = `X:${padX} Y:${padY}`;
-      }, { passive: true });
-
-      function updateParallaxLoop() {
-        // Smooth damping interpolation
-        currentScrollY += (targetScrollY - currentScrollY) * 0.12;
-        const vh = window.innerHeight;
-        const docHeight = Math.max(document.body.scrollHeight - vh, 1);
-        const progress = Math.min(Math.max(currentScrollY / docHeight, 0), 1);
-
-        // Update HUD Architectural Elevation (Feet-Inches) & Scroll Progress
-        const totalInches = Math.round(currentScrollY * 0.35);
-        const feet = Math.floor(totalInches / 12);
-        const inches = totalInches % 12;
-        hudElev.textContent = `EL:+${feet}'-${inches}"`;
-
-        const pct = Math.round(progress * 100);
-        scrollProgressText.textContent = `SCROLL: ${String(pct).padStart(3, '0')}%`;
-        scrollProgressBar.style.width = `${pct}%`;
-
-        // Hero Multi-Layer Parallax (Only calculate when near top viewport for efficiency)
-        if (currentScrollY < vh * 1.5) {
-          if (bgGrid) {
-            bgGrid.style.transform = `translate3d(0, ${currentScrollY * 0.2}px, 0)`;
-          }
-          if (midCad) {
-            const rotDeg = currentScrollY * 0.03;
-            midCad.style.transform = `translate3d(0, calc(-50% + ${currentScrollY * 0.45}px), 0) rotate(${rotDeg}deg)`;
-          }
-          if (fgHero) {
-            fgHero.style.transform = `translate3d(0, ${currentScrollY * -0.1}px, 0)`;
-          }
-        }
-
-        // Staggered Drafting Plates Parallax (Desktop only to prevent mobile overlap)
-        if (window.innerWidth >= 1024) {
-          parallaxCards.forEach((card) => {
-            const speed = parseFloat(card.getAttribute('data-parallax-speed')) || 0;
-            const rect = card.getBoundingClientRect();
-            const offsetFromCenter = rect.top + rect.height / 2 - vh / 2;
-            const translateY = offsetFromCenter * speed;
-            card.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
-          });
-        } else {
-          parallaxCards.forEach((card) => {
-            card.style.transform = 'none';
-          });
-        }
-
-        // Active Sheet Detection for HUD
-        sections.forEach((sec) => {
-          const rect = sec.getBoundingClientRect();
-          if (rect.top <= vh * 0.45 && rect.bottom >= vh * 0.45) {
-            hudSheet.textContent = sec.getAttribute('data-sheet');
-          }
+      if (window.innerWidth > 860) {
+        plateCards.forEach((card) => {
+          const speed = parseFloat(card.getAttribute('data-parallax-speed')) || 0;
+          const rect = card.getBoundingClientRect();
+          const offset = (rect.top - window.innerHeight * 0.5) * speed;
+          card.style.transform = `translate3d(0, ${offset}px, 0)`;
         });
-
-        requestAnimationFrame(updateParallaxLoop);
-      }
-
-      requestAnimationFrame(updateParallaxLoop);
-
-      // 4. Technical Sheet Inspection Modal Logic
-      const modal = document.getElementById('inspection-modal');
-      const closeModalBtn = document.getElementById('close-modal-btn');
-      const modalPlateCode = document.getElementById('modal-plate-code');
-      const modalPlateTitle = document.getElementById('modal-plate-title');
-      const modalFigLabel = document.getElementById('modal-fig-label');
-      const modalScaleLabel = document.getElementById('modal-scale-label');
-      const modalSvgContainer = document.getElementById('modal-svg-container');
-      const modalDescription = document.getElementById('modal-description');
-      const modalBomBody = document.getElementById('modal-bom-body');
-      const modalNotesList = document.getElementById('modal-notes-list');
-      const modalSoftware = document.getElementById('modal-software');
-
-      document.querySelectorAll('.drafting-plate').forEach((card) => {
-        card.addEventListener('click', () => {
-          const id = parseInt(card.getAttribute('data-plate-id'), 10);
-          const data = platesData[id];
-          if (!data) return;
-
-          modalPlateCode.textContent = data.code;
-          modalPlateTitle.textContent = data.title;
-          modalFigLabel.textContent = data.fig;
-          modalScaleLabel.textContent = data.scale;
-          modalSoftware.textContent = data.software;
-          modalDescription.textContent = data.description;
-
-          // Clone SVG from clicked card and scale it up cleanly
-          const sourceSvg = card.querySelector('svg');
-          if (sourceSvg) {
-            const clonedSvg = sourceSvg.cloneNode(true);
-            clonedSvg.classList.remove('max-w-[390px]', 'plate-svg');
-            clonedSvg.classList.add('w-full', 'max-w-[560px]');
-            modalSvgContainer.innerHTML = '';
-            modalSvgContainer.appendChild(clonedSvg);
-          }
-
-          // Populate Wall & Opening Schedule Table
-          modalBomBody.innerHTML = data.bom.map(row => `
-            <tr class="border-b border-current">
-              <td class="p-2 border-r border-current font-bold">${row.item}</td>
-              <td class="p-2 border-r border-current">${row.spec}</td>
-              <td class="p-2 font-bold">${row.tol}</td>
-            </tr>
-          `).join('');
-
-          // Populate Notes
-          modalNotesList.innerHTML = data.notes.map(note => `<li>${note}</li>`).join('');
-
-          modal.classList.remove('hidden');
-          document.body.style.overflow = 'hidden';
+      } else {
+        plateCards.forEach((card) => {
+          card.style.transform = 'none';
         });
-      });
-
-      function closeInspectionModal() {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
       }
+      ticking = false;
+    }
 
-      closeModalBtn.addEventListener('click', closeInspectionModal);
-
-      // 5. Copy Email to Clipboard (iFrame Safe execCommand fallback)
-      const copyEmailBtn = document.getElementById('copy-email-btn');
-      const copyFeedback = document.getElementById('copy-feedback');
-
-      copyEmailBtn.addEventListener('click', () => {
-        const emailText = 'CARL.AVALOS@CAD-DRAFTING.IO';
-        const tempInput = document.createElement('textarea');
-        tempInput.value = emailText;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        try {
-          document.execCommand('copy');
-          copyFeedback.textContent = '[OK] COPIED TO CLIPBOARD: CARL.AVALOS@CAD-DRAFTING.IO';
-        } catch (err) {
-          copyFeedback.textContent = '[INFO] ADDRESS: CARL.AVALOS@CAD-DRAFTING.IO';
-        }
-        document.body.removeChild(tempInput);
-        setTimeout(() => {
-          copyFeedback.textContent = '';
-        }, 3500);
-      });
-
-      // 6. Inquiry Modal Logic
-      const inquiryModal = document.getElementById('inquiry-modal');
-      const openInquiryBtn = document.getElementById('open-inquiry-btn');
-      const closeInquiryBtn = document.getElementById('close-inquiry-btn');
-      const inquiryForm = document.getElementById('inquiry-form');
-      const inquiryStatus = document.getElementById('inquiry-status');
-
-      openInquiryBtn.addEventListener('click', () => {
-        inquiryModal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-      });
-
-      function closeInquiryModal() {
-        inquiryModal.classList.add('hidden');
-        document.body.style.overflow = '';
-        inquiryStatus.textContent = '';
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateParallax);
+        ticking = true;
       }
+    }, { passive: true });
+    updateParallax();
 
-      closeInquiryBtn.addEventListener('click', closeInquiryModal);
+    // ================= 3. SHEET INSPECTION MODAL =================
+    const sheetData = [
+      {
+        id: 'DWG-01 // SHEET A-101',
+        file: 'CA_WallsPlan_1F.pdf',
+        title: 'First Floor — Exterior Wall Plan',
+        summary: 'Orthographic exterior perimeter plan establishing overall footprint, rear wing projection, and three-tier exterior dimension chains.',
+        specs: [
+          ['OVERALL FOOTPRINT', '63\'-8" × 40\'-0"'],
+          ['REAR WING PROJECTION', '30\'-1" × 26\'-5"'],
+          ['EXTERIOR WALL ASSEMBLY', '6" NOMINAL STUD WALL'],
+          ['NORTH FACADE STRING', '33\'-7" / 15\'-7" / 15\'-9"'],
+          ['SECONDARY OFFSETS', '29\'-7" / 25\'-1" / 14\'-6"']
+        ]
+      },
+      {
+        id: 'DWG-02 // SHEET A-102',
+        file: 'CA_WallsPlan_1F_INNER_DIMS.pdf',
+        title: 'First Floor — Interior Partition & Room Dims',
+        summary: 'Interior wall framing plan detailing room-to-room clear dimensions, plumbing wall thickness transitions, and door swing clearances.',
+        specs: [
+          ['PRIMARY LIVING SPAN', '25\'-5" × 24\'-1"'],
+          ['SECONDARY SUITE / WING', '21\'-6" × 18\'-6"'],
+          ['FRONT ROOM CLEARANCE', '17\'-3" × 13\'-10"'],
+          ['INTERIOR WALL TYPES', '4" TYPICAL / 6" WET & BEARING'],
+          ['DOOR OPENING SCHEDULE', '3\'-0", 2\'-8", 2\'-6" SWINGS']
+        ]
+      },
+      {
+        id: 'DWG-03 // SHEET A-201',
+        file: 'CA_WallsPlan_2F.pdf',
+        title: 'Second Floor — Exterior Wall Plan',
+        summary: 'Second-story stepped exterior envelope aligned over first-floor load-bearing walls with symmetrical window bay articulation.',
+        specs: [
+          ['SYMMETRICAL BAY', '6\'-2" PIER / 14\'-2" BAY / 6\'-2" PIER'],
+          ['SOUTH UPPER WING', '19\'-9" × 18\'-9"'],
+          ['EAST ELEVATION RUN', '16\'-8" / 15\'-4"'],
+          ['ROOF SETBACK STEPS', '13\'-1" & 11\'-4" OFFSETS'],
+          ['EXTERIOR WALL ASSEMBLY', '6" INSULATED FRAMING']
+        ]
+      },
+      {
+        id: 'DWG-04 // SHEET A-202',
+        file: 'CA_WallsPlan_2F_INNER_DIMS.pdf',
+        title: 'Second Floor — Interior Partition & Wet-Wall Plan',
+        summary: 'Upper-level bedroom, bath, and closet layout featuring a 6" plumbing wet-wall chase and compact hallway circulation clearances.',
+        specs: [
+          ['UPPER SUITE 01', '14\'-7" × 13\'-10"'],
+          ['UPPER SUITE 02', '13\'-5" × 12\'-5"'],
+          ['LOFT / BEDROOM 03', '11\'-10" × 11\'-4"'],
+          ['BATH & WIC CLEARANCES', '7\'-3" × 5\'-11" // 6\'-10" × 5\'-3"'],
+          ['PLUMBING CHASE / DOORS', '6" WET WALL // 2\'-6", 2\'-4", 2\'-2"']
+        ]
+      }
+    ];
 
-      inquiryForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        inquiryStatus.textContent = '[TRANSMITTED // REF #CAJ-2026]';
-        setTimeout(() => {
-          inquiryForm.reset();
-          closeInquiryModal();
-        }, 1400);
+    const modal = document.getElementById('inspection-modal');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalSheetId = document.getElementById('modal-sheet-id');
+    const modalFileRef = document.getElementById('modal-file-ref');
+    const modalTitle = document.getElementById('modal-title');
+    const modalSummary = document.getElementById('modal-summary');
+    const modalSvgContainer = document.getElementById('modal-svg-container');
+    const modalBomBody = document.getElementById('modal-bom-body');
+
+    plateCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = parseInt(card.getAttribute('data-plate'), 10);
+        const data = sheetData[idx];
+        const svgClone = card.querySelector('svg').cloneNode(true);
+
+        modalSheetId.textContent = `${data.id} // FULL INSPECTION`;
+        modalFileRef.textContent = `SOURCE DWG: ${data.file}`;
+        modalTitle.textContent = data.title;
+        modalSummary.textContent = data.summary;
+        modalSvgContainer.innerHTML = '';
+        modalSvgContainer.appendChild(svgClone);
+
+        modalBomBody.innerHTML = data.specs
+          .map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td></tr>`)
+          .join('');
+
+        modal.classList.add('open');
       });
+    });
 
-      // Close Modals on Escape Key
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeInspectionModal();
-          closeInquiryModal();
-        }
-      });
-    })();
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
   </script>
 </body>
 </html>
